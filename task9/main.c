@@ -1,7 +1,7 @@
 #include "array.h"
 
-#include <errno.h>
 #include <io.h>
+#include <limits.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
@@ -11,18 +11,41 @@
 // read_int переводит аргумент командной строки в int и отвергает лишние символы и переполнение
 
 static Status read_int(const char *text, int *number) {
-    char *end = NULL;
-    long value;
+    int i = 0;
+    int negative = 0;
+    long long value = 0;
 
     if (text == NULL || number == NULL || text[0] == '\0') {
         return BAD_INPUT;
     }
-    errno = 0;
-    value = strtol(text, &end, 10);
-    if (end == text || *end != '\0' || errno == ERANGE || value > 2147483647L || value < -2147483647L - 1) {
-        return BAD_INPUT;
+    if (text[0] == '+' || text[0] == '-') {
+        negative = text[0] == '-';
+        i = 1;
+        if (text[1] == '\0') {
+            return BAD_INPUT;
+        }
     }
-    *number = (int)value;
+    while (text[i] != '\0') {
+        int digit;
+        if (text[i] < '0' || text[i] > '9') {
+            return BAD_INPUT;
+        }
+        digit = text[i] - '0';
+        if (negative) {
+            if (value > ((long long)INT_MAX + 1 - digit) / 10) {
+                return BAD_INPUT;
+            }
+        } else if (value > ((long long)INT_MAX - digit) / 10) {
+            return BAD_INPUT;
+        }
+        value = value * 10 + digit;
+        i++;
+    }
+    if (negative && value == (long long)INT_MAX + 1) {
+        *number = INT_MIN;
+    } else {
+        *number = negative ? -(int)value : (int)value;
+    }
     return OK;
 }
 
