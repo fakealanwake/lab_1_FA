@@ -3,6 +3,6 @@
 
 #include "status.h"
 
-Status convert_number(const char *text, char *shown, const int shown_size, int *base, unsigned long long *value);
+Status convert_number(const char *text, char *shown, const int shown_size, int *base, long long *value);
 
 #endif

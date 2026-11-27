@@ -145,7 +145,7 @@ int main(int argc, char **argv) {
     for (;;) {
         char shown[4096];
         int base = 0;
-        unsigned long long value = 0;
+        long long value = 0;
         Status code = read_token(input, &token);
         if (code != OK) {
             printf( "ошибка чтения\n");
@@ -172,7 +172,7 @@ int main(int argc, char **argv) {
             fclose(output);
             return 1;
         }
-        if (fprintf(output, "%s %d %llu\n", shown, base, value) < 0) {
+        if (fprintf(output, "%s %d %lld\n", shown, base, value) < 0) {
             printf( "ошибка записи\n");
             fclose(input);
             fclose(output);
